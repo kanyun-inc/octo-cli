@@ -1207,7 +1207,17 @@ export class OctoClient {
   // --- Dashboard ---
 
   async dashboardCreate(data: unknown) {
-    return this.post('/infra-octopus-openapi/v1/dashboards', data);
+    if (!isRecord(data)) {
+      throw new Error('dashboard must be a JSON object');
+    }
+    if (typeof data.title !== 'string' || !data.title.trim()) {
+      throw new Error('dashboard.title must be a non-blank string');
+    }
+    const parent = parsePositiveInteger(data.parent, 'dashboard.parent');
+    return this.post('/infra-octopus-openapi/v1/dashboards', {
+      ...data,
+      parent,
+    });
   }
 
   async dashboardDetail(dashboardId: number) {

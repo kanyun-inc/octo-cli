@@ -2016,7 +2016,22 @@ export function registerCommands(program: Command): void {
   // ─── dashboards ─────────────────────────────────────────
   const dashboards = program
     .command('dashboards')
-    .description('Read and update dashboard configurations');
+    .description('Create, read and update dashboards');
+
+  dashboards
+    .command('create')
+    .description('Create a dashboard from a JSON object')
+    .requiredOption('--file <path>', 'Dashboard JSON file, or - for stdin')
+    .option('-o, --output <fmt>', 'Output format', 'json')
+    .addHelpText(
+      'after',
+      '\nProvide a non-blank title and an existing folder or space ID in parent. The personal folder (-1) is unsupported.\nOmit top-level id, version and isSystem. Returns id, title and parent.'
+    )
+    .action(async (opts) => {
+      const dashboard = readJsonObject<Record<string, unknown>>(opts.file);
+      const data = await getClient().dashboardCreate(dashboard);
+      printOutput(data, opts.output as OutputFormat);
+    });
 
   dashboards
     .command('detail')

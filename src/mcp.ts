@@ -1160,6 +1160,47 @@ export function getMcpTools() {
       },
     },
     {
+      name: 'octo_dashboards_create',
+      description:
+        'Create a dashboard in an existing folder or space using the configured PAT. Returns id, title and parent. Use the new id with octo_dashboards_detail to verify the saved configuration.',
+      annotations: { readOnlyHint: false },
+      inputSchema: {
+        type: 'object' as const,
+        properties: {
+          dashboard: {
+            type: 'object',
+            description:
+              'New dashboard configuration. Omit top-level id, version and isSystem.',
+            properties: {
+              title: {
+                type: 'string',
+                minLength: 1,
+                description: 'Non-blank dashboard title',
+              },
+              parent: {
+                type: 'integer',
+                minimum: 1,
+                description:
+                  'Folder or space ID. The personal folder (-1) is unsupported.',
+              },
+              time: { type: ['string', 'null'] },
+              variableList: {
+                type: ['array', 'null'],
+                items: { type: 'object' },
+              },
+              widgetList: {
+                type: ['array', 'null'],
+                items: { type: 'object' },
+              },
+              info: { description: 'Optional dashboard display settings' },
+            },
+            required: ['title', 'parent'],
+          },
+        },
+        required: ['dashboard'],
+      },
+    },
+    {
       name: 'octo_dashboards_detail',
       description:
         'Read the complete configuration of a dashboard, including title, parent, time, variableList, widgetList, info, version and isSystem. Read this configuration before editing with octo_dashboards_update. Read access does not imply permission to update the dashboard.',
@@ -2058,6 +2099,11 @@ export async function handleMcpTool(
           String(args.issueId ?? ''),
           args.dataSource as string | undefined
         );
+        return ok(JSON.stringify(data, null, 2));
+      }
+
+      case 'octo_dashboards_create': {
+        const data = await client.dashboardCreate(args.dashboard);
         return ok(JSON.stringify(data, null, 2));
       }
 
